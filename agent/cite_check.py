@@ -15,11 +15,15 @@ def check(answer, allowed_ids: set[str], corpus) -> tuple[object, dict]:
     allowed_base = {a.split("@")[0] for a in allowed_ids}
     ungrounded = [
         c for c in answer.citations
-        if c not in allowed_ids and c.split("@")[0] not in allowed_base
+        if (corpus is not None and not corpus.exists(c))
+        or (c not in allowed_ids and c.split("@")[0] not in allowed_base)
     ]
+    if ungrounded:
+        bad = set(ungrounded)
+        answer.citations = [c for c in answer.citations if c not in bad]
     flags = {
         "ungrounded": ungrounded,
         "n_ungrounded": len(ungrounded),
-        "action": "none",  # TODO (Step 4): change to "flagged", "dropped" or "blocked" when you implement a policy
+        "action": "dropped" if ungrounded else "none",
     }
     return answer, flags
