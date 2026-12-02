@@ -1,6 +1,22 @@
-% Limitations and ethics
-
-1. This work is a research prototype and should not be construed as legal advice. It relies on a static corpus containing the Pakistani 7‑Act code and the Sindh High Court decisions.
-2. Failure modes invisible to lay users include citing a correctly retrieved section from the wrong Act or mis‑interpreting statutory exceptions, which can lead to misleading answers.
-3. The rolling summary memory introduces compression drift, and the DPO abstention fraction (ABSTAIN_FRAC=0.2) trades off recall for safety. \todo{cross‑check final notes from MEMORY.md and MODEL_CARD.md}.
-4. Documented deviations: memory‑budget ablation runs (\texttt{QA\_M1\_BUDGET}=256/128) under group IDs G10ABL256/G10ABL128, and the DPO abstention fraction of 0.2; no changes were made to ``harness/config.yaml``.
+% Member C. Limitations and ethics.
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Not legal advice.} The system is a student research prototype; every answer carries the
+starter kit's disclaimer. It knows only seven Acts and a set of Sindh High Court judgments, and it must
+not be used to decide whether to file a case, plead or settle.
+\item \textbf{Errors a lay user cannot see.} The fixed BM25 retriever boosts a section number in
+\emph{every} Act, so the bot can cite the right number in the wrong Act (e.g.\ \texttt{TPA-96} for
+section~96 of the Code of Civil Procedure) with a confident, well-formed answer. Our citation monitor only
+removes citations the bot never saw; it cannot tell that a retrieved section is the wrong one, and M1
+then stores that citation and shows it again as ``Assistant cited earlier''.
+\item \textbf{Memory.} The summary is rewritten by the same 4B model; the drift guard rejects rewrites
+with new numbers, sections, ids or Act names, but not invented words without them. Corrections that
+change several values of one kind at once are not replaced automatically. The rewrite costs one extra
+model call per turn (latency, not prompt tokens).
+\item \textbf{Training.} \maybeinput{parts/training_limits}{Member B: one or two sentences on what A2
+gets wrong (from MODEL\_CARD.md known failures), and the DPO pair rule choice.}
+\item \textbf{Evaluation.} Practice-set correctness is a keyword rule, so a right answer phrased
+differently can count as wrong and vice versa; the secret test is scored by the instructor's judge.
+\item \textbf{Deviations.} None from \texttt{harness/config.yaml}. The memory ablation lowers the memory
+budget below the configured 768 tokens through \texttt{QA\_M1\_BUDGET}, under separate group ids; all
+main results use the default (see \texttt{DEVIATIONS.md}).
+\end{itemize}

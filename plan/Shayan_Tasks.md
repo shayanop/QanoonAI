@@ -132,4 +132,4 @@ Only once everything above is done. On branch `open-arena`, which is **never mer
 - [ ] Told C what to put in `DEVIATIONS.md`
 
 ## Viva prep (you're asked about everything, not just memory)
-Be ready to explain every line of `m1_summary.py`: when a message is stored word for word (anchors), the drift guard on rewrites, how corrections replace old values, why the retrieval hint helps BM25, what's dropped when over budget, and what the ablation showed. Also read `TASKS_B_training.md` and `TASKS_C_monitoring.md` so you can answer basic questions on DPO, the cite checker and the score formula.
+Be ready to explain every line of `m1_summary.py`: when a message is stored word for word (anchors), the drift guard on rewrites, how corrections replace old values, why the retrieval hint helps BM25, what's dropped when over budget, and what the ablation showed. Also read `Momin_Tasks.md` and `Abdurrehman_Tasks.md` so you can answer basic questions on DPO, the cite checker and the score formula.

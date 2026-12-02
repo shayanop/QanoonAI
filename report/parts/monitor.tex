@@ -1,9 +1,27 @@
-% Monitor description
+% Member C. Method -> Citation monitor, automatic test and tracing.
+The \texttt{cite\_check} node (\texttt{agent/cite\_check.py}) runs after generation and before
+\texttt{memory\_write}. A citation is \emph{ungrounded} when its id does not exist in the corpus, or
+is not among the documents the bot saw this turn (retrieved plus memory, compared without the
+\texttt{@version} part). Our policy is to \textbf{drop} ungrounded citations and keep the answer text and
+the abstain flag. Before the test, an id is normalised: a \texttt{\#chunk} suffix is cut, and so is an
+\texttt{@version} the corpus does not have, because the scorer gives credit for such a citation.
+We chose dropping because the score counts every ungrounded citation and citation precision
+penalises wrong ones, so dropping can only help both. \emph{Blocking} (turning the answer into an
+abstention) would cost accuracy and abstain precision on answers that were right apart from one
+extra id, and \emph{flagging} alone would leave the penalty in place. Every decision (\texttt{ungrounded},
+\texttt{normalised}, \texttt{action}) is written to the \texttt{cite\_check} span of the trace.
 
-The runtime citation monitor, implemented in ``agent/cite_check.py``, enforces a strict drop policy: any citation ID that is not present in the corpus or not listed among the turn's ``allowed_ids`` (the union of retrieved documents and memory entries) is removed from the answer. This eliminates false‑positive citations while preserving recall for legitimately retrieved sources, because all valid citations are guaranteed to be in ``allowed_ids``.
+\paragraph{Automatic test.} A GitHub Actions workflow (\texttt{.github/workflows/regression.yml}) runs on
+every push and pull request. It checks that \texttt{harness/} is identical to the starter kit, validates
+our Step~1 file, runs the 30 smoke conversations for M1+A0 and fails if the composite score falls more
+than 2 points below the accepted score in \texttt{results/accepted\_smoke.json}, and checks that every
+turn has its five spans. The free runners have no GPU, so CI uses the mock backend: this guards the
+pipeline and the memory code. The same gate with the real model (\texttt{hf} backend, key
+\texttt{M1+A0|hf}) is run on a Colab T4 before a change is accepted (\texttt{notebooks/run\_C.ipynb});
+\texttt{scripts/pre-push} runs it locally on a machine that has a GPU.
 
-The CI regression gate defined in ``.github/workflows/regression.yml`` ensures the integrity of the ``harness/`` package (immutability), validates the schema of Step 1, checks that all traces are complete, and runs a 30‑session mock smoke test. A score drop greater than 2.0 points compared to the reference stored in ``results/accepted_smoke.json`` causes the workflow to fail.
-
-The ``scripts/pre-push`` hook runs a real‑model (``hf`` backend) smoke check before pushes, aborting if the test fails.
-
-OpenTelemetry tracing is enabled via Langfuse Cloud, capturing the five LangGraph spans for each turn: ``memory_read``, ``retrieve``, ``generate``, ``cite_check``, and ``memory_write``.
+\paragraph{Tracing.} Every turn is a trace with a root \texttt{turn} span and the five child spans
+\texttt{memory\_read}, \texttt{retrieve}, \texttt{generate}, \texttt{cite\_check} and \texttt{memory\_write},
+holding the memory text, retrieved ids and scores, raw output, tokens and latency. Traces are written to
+\texttt{traces/} and mirrored over OpenTelemetry to one shared Langfuse Cloud project, so runs from all
+three members' machines appear in one dashboard.

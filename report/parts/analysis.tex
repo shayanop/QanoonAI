@@ -1,25 +1,23 @@
-% Analysis content
+% Member C. Error counts come from ERRORS.csv via report/make_tables.py.
+\loadrows{\errrows}{tables/errors}{\multicolumn{9}{c}{\todo{merge errors/ERRORS\_*.csv into ERRORS.csv, then run report/make\_tables.py}}\\}
+\begin{table}[h]
+\centering\small
+\caption{Labelled failures per version (codes E1 to E8, from \texttt{ERRORS.csv}; 60 in total).}
+\label{tab:\groupid-errors}
+\begin{tabular}{lcccccccc}
+\toprule
+Version & E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 \\
+\midrule
+\errrows
+\bottomrule
+\end{tabular}
+\end{table}
 
-% Errors table placeholder
-\\begin{table}[h]
-\\centering\\small
-\\caption{Labelled failures per version (codes E1 to E8, from ERRORS.csv).}
-\\label{tab:G10-errors}
-\\begin{tabular}{lcccccccc}
-\\toprule
-Version \& E1 \& E2 \& E3 \& E4 \& E5 \& E6 \& E7 \& E8 \\\\
-\\midrule
-M0+A0 \& \todo{E1} \& \todo{E2} \& \todo{E3} \& \todo{E4} \& \todo{E5} \& \todo{E6} \& \todo{E7} \& \todo{E8} \\\\
-M1+A0 \& \todo{E1} \& \todo{E2} \& \todo{E3} \& \todo{E4} \& \todo{E5} \& \todo{E6} \& \todo{E7} \& \todo{E8} \\\\
-M0+A2 \& \todo{E1} \& \todo{E2} \& \todo{E3} \& \todo{E4} \& \todo{E5} \& \todo{E6} \& \todo{E7} \& \todo{E8} \\\\
-M1+A2 \& \todo{E1} \& \todo{E2} \& \todo{E3} \& \todo{E4} \& \todo{E5} \& \todo{E6} \& \todo{E7} \& \todo{E8} \\\\
-\\bottomrule
-\\end{tabular}
-\\end{table}
+\todo{What the interaction and the failure counts tell us. Expected pattern to check against the
+numbers: M0 versions should show many E3 (the 2-turn window loses turn~1 facts) that M1 removes;
+A2 should lower E5/E6 (wrong or unsupported citations, answering instead of abstaining) and may raise E7
+(over-abstaining). Say whether that held, with counts.}
 
-% Discussion placeholders
-\\todo{Discuss interaction effects and what failure counts reveal about system behavior.}
+\maybeinput{parts/trace_success}{Member B: parts/trace\_success.tex (one annotated success trace)}
 
-% Trace examples
-\\input{parts/trace_success}
-\\input{parts/trace_failure}
+\maybeinput{parts/trace_failure}{Member A: parts/trace\_failure.tex (one annotated failure trace)}

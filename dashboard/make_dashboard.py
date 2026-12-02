@@ -1,94 +1,89 @@
+"""Step 4 dashboard: the four versions side by side on score, tokens, speed and wrong citations.
+
+    python dashboard/make_dashboard.py --group G10                  # dev and test
+    python dashboard/make_dashboard.py --group G10MOCK --splits dev  # try it on mock runs
+
+One PNG per split (dashboard/dashboard_<split>.png): bars are the mean over the seeds found, error bars
+are the min-max range over seeds, n = number of seeds. Versions with no results are left out instead of
+drawn as 0. The secret test has no answers, so its runs have no score: for that split the panels that
+need answers are marked n/a and tokens/latency are computed from the .pred.jsonl files.
+"""
 import argparse
 import json
-import sys
 from pathlib import Path
-from statistics import mean, stdev
+from statistics import mean
 
-import matplotlib.pyplot as plt
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
 
-
-def load_metric_values(json_files, metric):
-    values = []
-    for fp in json_files:
-        try:
-            data = json.loads(fp.read_text())
-            summary = data.get("summary", {})
-            if metric in summary:
-                values.append(summary[metric])
-        except Exception as e:
-            print(f"Warning: could not read {fp}: {e}", file=sys.stderr)
-    return values
+ROOT = Path(__file__).resolve().parents[1]
+CONFIGS = ["M0+A0", "M1+A0", "M0+A2", "M1+A2"]
+COLORS = {"M0+A0": "#9e9e9e", "M1+A0": "#4c78a8", "M0+A2": "#f58518", "M1+A2": "#54a24b"}
+METRICS = [("score", "Composite score (0-100)"), ("tokens_per_turn", "Tokens per turn"),
+           ("latency_p50_ms", "Latency p50 (ms)"), ("ungrounded_rate", "Turns with ungrounded citations")]
 
 
-def compute_stats(values):
-    if not values:
-        return 0.0, 0.0
-    avg = mean(values)
-    std = stdev(values) if len(values) >= 2 else 0.0
-    return avg, std
+def from_preds(pred_fp: Path) -> dict:
+    """tokens/latency for runs without gold answers (secret test)."""
+    rows = [json.loads(l) for l in pred_fp.read_text(encoding="utf-8").splitlines() if l.strip()]
+    if not rows:
+        return {}
+    lat = sorted(r["latency_ms"] for r in rows)
+    return {"tokens_per_turn": mean(r["tokens_in"] + r["tokens_out"] for r in rows),
+            "latency_p50_ms": lat[len(lat) // 2]}
+
+
+def load(group: str, split: str) -> tuple[dict[str, list[dict]], bool]:
+    runs, mock = {}, False
+    for c in CONFIGS:
+        for fp in sorted((ROOT / "results").glob(f"{group}_{c}_{split}_s*.json")):
+            m = json.loads(fp.read_text())
+            mock |= "MOCK" in m.get("warning", "")
+            s = m.get("summary") or from_preds(fp.with_name(fp.name[:-5] + ".pred.jsonl"))
+            if s:
+                runs.setdefault(c, []).append(s)
+    return runs, mock
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Create simple dashboards for QanoonArena results")
-    parser.add_argument("--group", default="G10", help="Group id (e.g., G10)")
-    parser.add_argument("--splits", nargs="+", default=["dev", "test"], help="Splits to plot")
-    args = parser.parse_args()
-
-    repo_root = Path(__file__).resolve().parents[1]
-    results_dir = repo_root / "results"
-    dashboard_dir = repo_root / "dashboard"
-    dashboard_dir.mkdir(parents=True, exist_ok=True)
-
-    configs = ["M0+A0", "M1+A0", "M0+A2", "M1+A2"]
-    metrics = [
-        ("score", "Composite Score", "Score (0-100)"),
-        ("tokens_per_turn", "Tokens per Turn", "Tokens"),
-        ("latency_p50_ms", "Latency p50", "Latency (ms)"),
-        ("ungrounded_rate", "Ungrounded Citation Rate", "Rate"),
-    ]
-
-    for split in args.splits:
-        # collect json files per config
-        all_files_exist = False
-        per_config_files = {}
-        for cfg in configs:
-            pattern = f"{args.group}_{cfg}_{split}_s*.json"
-            files = sorted(results_dir.glob(pattern))
-            per_config_files[cfg] = files
-            if files:
-                all_files_exist = True
-        if not all_files_exist:
-            print(f"No result files found for split '{split}'. Skipping.")
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--group", default="G10")
+    p.add_argument("--splits", nargs="+", default=["dev", "test"])
+    a = p.parse_args()
+    for split in a.splits:
+        runs, mock = load(a.group, split)
+        if not runs:
+            print(f"no results for {a.group} {split}; skipped")
             continue
-
-        # compute means and stds for each metric across configs
-        fig, axes = plt.subplots(2, 2, figsize=(12, 8))
-        axes = axes.flat
-        for ax, (key, title, ylabel) in zip(axes, metrics):
-            means = []
-            stds = []
-            for cfg in configs:
-                values = load_metric_values(per_config_files[cfg], key)
-                avg, sd = compute_stats(values)
-                means.append(avg)
-                stds.append(sd)
-            # plot bars
-            bars = ax.bar(configs, means, yerr=stds, capsize=5, color="skyblue")
-            for bar, val in zip(bars, means):
-                height = bar.get_height()
-                ax.text(bar.get_x() + bar.get_width() / 2, height, f"{val:.2f}",
-                        ha="center", va="bottom", fontsize=9)
+        fig, axes = plt.subplots(2, 2, figsize=(11, 7))
+        for ax, (key, title) in zip(axes.flat, METRICS):
+            cfgs = [c for c in CONFIGS if c in runs and all(key in s for s in runs[c])]
             ax.set_title(title)
-            ax.set_ylabel(ylabel)
-            ax.yaxis.grid(True, linestyle="--", alpha=0.5)
-            ax.set_xticks(range(len(configs)))
-            ax.set_xticklabels(configs, rotation=45, ha="right")
-        fig.suptitle(f"QanoonArena — {args.group} ({split})", fontsize=14)
-        out_path = dashboard_dir / f"dashboard_{split}.png"
-        fig.tight_layout(rect=[0, 0.03, 1, 0.95])
-        plt.savefig(out_path, dpi=200, bbox_inches="tight")
+            ax.yaxis.grid(True, linestyle="--", alpha=0.4)
+            if not cfgs:
+                ax.text(0.5, 0.5, "n/a (no answers for this split)", ha="center", va="center", transform=ax.transAxes)
+                ax.set_xticks([])
+                continue
+            vals = [[s[key] for s in runs[c]] for c in cfgs]
+            means = [mean(v) for v in vals]
+            err = [[m - min(v) for m, v in zip(means, vals)], [max(v) - m for m, v in zip(means, vals)]]
+            bars = ax.bar(cfgs, means, yerr=err, capsize=5, color=[COLORS[c] for c in cfgs])
+            for b, m, v in zip(bars, means, vals):
+                label = f"{m:.1%}" if key == "ungrounded_rate" else f"{m:.0f}" if m >= 100 else f"{m:.2f}"
+                ax.annotate(f"{label}\nn={len(v)}", (b.get_x() + b.get_width() / 2, b.get_height()),
+                            ha="center", va="bottom", fontsize=8, xytext=(0, 2), textcoords="offset points")
+            ax.margins(y=0.25)
+        title = f"QanoonArena - {a.group} ({split})"
+        if mock:
+            title += "   MOCK BACKEND - not valid for submission"
+        fig.suptitle(title, fontsize=13, color="red" if mock else "black")
+        fig.tight_layout(rect=[0, 0, 1, 0.95])
+        out = ROOT / "dashboard" / f"dashboard_{split}.png"
+        fig.savefig(out, dpi=150)
         plt.close(fig)
-        print(f"Saved dashboard for split '{split}' to {out_path}")
+        print("saved", out)
+
 
 if __name__ == "__main__":
     main()

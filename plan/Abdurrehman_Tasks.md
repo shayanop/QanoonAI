@@ -192,4 +192,4 @@ Copy it from `templates/DEVIATIONS.md`. Expected content:
 - **Confidence intervals:** how `harness.summarize` gets them (bootstrap over conversations) and the memory, training and interaction effects.
 - **The trace format.**
 
-Also read `TASKS_A_memory.md` and `TASKS_B_training.md` so you can answer basic questions on the summary memory and DPO.
+Also read `Shayan_Tasks.md` and `Momin_Tasks.md` so you can answer basic questions on the summary memory and DPO.

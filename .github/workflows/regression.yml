@@ -28,7 +28,8 @@ jobs:
         run: pip install "langgraph>=0.4,<2" pyyaml
       - name: Harness is unchanged
         run: |
-          FIRST=$(git rev-list --max-parents=0 HEAD | tail -1)
+          # G10: our first commit holds only the plan, so compare against the commit that added the starter kit
+          FIRST=$(git log --diff-filter=A --format=%H -- harness/config.yaml | tail -1)
           if ! git diff --quiet "$FIRST" HEAD -- harness/; then
             echo "harness/ was modified. Revert it, or log the change in DEVIATIONS.md and tell the instructor."
             git diff --stat "$FIRST" HEAD -- harness/
@@ -40,6 +41,10 @@ jobs:
             [ -e "$f" ] || continue
             python -m harness.validate_sessions "$f" --contrib
           done
+      - name: Unit tests (memory and citation checker)
+        run: |
+          python tests/test_m1.py
+          python tests/test_cite_check.py
       - name: Smoke set, regression gate (mock backend)
         # compares with the "<config>|mock" score you committed in results/accepted_smoke.json
         # (create it once: python -m harness.smoke --group G07 --memory M2 --adapter A0 --backend mock --accept)

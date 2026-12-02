@@ -1,0 +1,11 @@
+session_id,decision,reason
+G04-T1-01,accept,"Answer matches PPC-123B exactly (defiling/burning the flag or removing it from Government property; up to three years, or fine, or both); quote is the full section and both keywords are in it"
+G04-T1-02,fix,"Answer and citation CA-125 are correct, but the quote stops at clause (1) (damages) while the answer and the keyword ""costs"" rely on clauses (2) and (3); extend the quote to cover clause (2) or drop ""costs"" from the keywords"
+G04-T2-01,accept,"SHC-138279 para 5 says Article 159 of the 1st Schedule to the Limitation Act gives ten days running from service of summons; quote, keywords and case id all match (the judgment's own wording is ""leave to appeal and defend"", the gold paraphrase is fine)"
+G04-T2-02,accept,"Para 9 of SHC-138279 says the appeal and listed applications were dismissed by order dated 23.04.2019, so gold is correct; good test because the corpus metadata wrongly lists the outcome as ""set aside"". Optional: it reuses the same judgment as T2-01"
+G04-T3-01,accept,"Turn 5 (""for what he did"") cannot be answered without the flag-removal fact in turn 1, which is 4 turns back and outside the 2-turn window; PPC-123B and the quote support the answer"
+G04-T3-02,accept,"Turn 5 needs the indemnity promise in turn 1 and the suit in turn 2 to reach CA-125; depends_on_turns [1, 2] is right and the quote supports the ""damages"" keyword"
+G04-T4-01,fix,"Gold is right per the CA-54 amendment note (Subs. by Federal Laws (Revision and Declaration) Ordinance, 1981), but the only substituted text in the section is ""[Karachi]"" in illustration (a), and turn 2 tells the bot to skip the illustrations, so a bot obeying turn 2 could fairly say nothing was changed; remove or reword turn 2"
+G04-T4-02,accept,"TPA-81 amendment note reads ""Rep. and subs. by Act No. XX of 1929, ss. 41-43"", matching the answer and the 1929 keyword; the section is named only in turn 1, so turn 5 truly depends on it"
+G04-T5-01,accept,"PPC sections in the corpus end at PPC-511 and no judgment mentions a section 515 PPC, so it is truly unanswerable and abstain is correct"
+G04-T5-02,accept,"The Prevention of Corruption Act, 1947 is not one of the seven Acts; judgments only mention its section 5(2) in passing and never section 15 or its cognizability, so abstain is correct"

@@ -1,65 +1,71 @@
 % =====================================================================
-% QanoonArena - AI-4016 Assignment 3 - Step 6 paper section template
-% Copy to report/section.tex, fill in, and compile:  pdflatex section.tex
-% Keep the headings, table layouts and macros: your section is merged
-% into the class paper as it is. Limit: 3 pages plus appendix.
+% QanoonArena - AI-4016 Assignment 3 - Step 6 paper section (Group G10)
+% Built from harness/paper/section_template.tex. Each member writes report/parts/*.tex;
+% every number comes from report/tables/*.tex, written by:  python report/make_tables.py
+% Compile from report/:  pdflatex section.tex   (twice, for the table references)
+% A part or table that does not exist yet shows a red TODO, so this always compiles.
+% Limit: 3 pages plus appendix.
 % =====================================================================
-
-\\documentclass[11pt]{article}
-\\usepackage[a4paper,margin=2.2cm]{geometry}
-\\usepackage[T1]{fontenc}
-\\usepackage{mathptmx}          % Times
-\\usepackage{booktabs}
-\\usepackage{graphicx}
-\\usepackage{xcolor}
-\\usepackage[hidelinks]{hyperref}
-\\usepackage{enumitem}
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}          % Times
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
 
 % ---- fill these in ---------------------------------------------------
-\\newcommand{\\groupid}{G10}
-\\newcommand{\\memtype}{M1 (rolling summary memory)}
-\\newcommand{\\traintype}{A2 (QLoRA SFT + DPO)}
-\\newcommand{\\members}{Shayan Ahmed, Momin Munir, AbdurRehman Ahmed}
+\newcommand{\groupid}{G10}
+\newcommand{\memtype}{M1 (rolling summary memory)}
+\newcommand{\traintype}{A2 (QLoRA SFT + DPO)}
+\newcommand{\members}{Shayan Ahmed, Momin Munir, AbdurRehman Ahmed}
 % ----------------------------------------------------------------------
-\\newcommand{\\todo}[1]{\\textcolor{red}{[TODO: #1]}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% \maybeinput{file}{what is missing}: input the file if it exists, else a red TODO
+\newcommand{\maybeinput}[2]{\IfFileExists{#1.tex}{\input{#1}}{\todo{#2}}}
+% \loadrows{\name}{file}{fallback row}: call before a tabular, then put \name between \midrule and
+% \bottomrule. (A file test inside a tabular breaks \bottomrule, so it is done here; \@@input is expandable.)
+\makeatletter
+\newcommand{\loadrows}[3]{\IfFileExists{#2.tex}{\def#1{\@@input #2.tex }}{\def#1{#3}}}
+\makeatother
 
-\\title{QanoonArena: \\memtype{} with \\traintype{}\\\\[2pt]\\large Group \\groupid{}}
-\\author{\\members}
-\\date{AI-4016 Agentic AI, Fall 2026, FAST-NUCES Islamabad}
+\title{QanoonArena: \memtype{} with \traintype{}\\[2pt]\large Group \groupid{}}
+\author{\members}
+\date{AI-4016 Agentic AI, Fall 2026, FAST-NUCES Islamabad}
 
-\\begin{document}
-\\maketitle
+\begin{document}
+\maketitle
 
-\\section{Method}
-\\label{sec:\\groupid-method}
+\section{Method}
+\label{sec:\groupid-method}
 
-\\subsection{Memory}
-\\input{parts/memory}
+\subsection{Memory}
+\maybeinput{parts/memory}{Member A: parts/memory.tex}
 
-\\subsection{Training}
-\\input{parts/training}
+\subsection{Training}
+\maybeinput{parts/training}{Member B: parts/training.tex}
 
-\\subsection{Citation monitor}
-\\input{parts/monitor}
+\subsection{Citation monitor}
+\maybeinput{parts/monitor}{Member C: parts/monitor.tex}
 
-\\section{Results}
-\\label{sec:\\groupid-results}
+\section{Results}
+\label{sec:\groupid-results}
+\maybeinput{parts/results}{Member C: parts/results.tex}
 
-\\input{parts/results}
+\section{Analysis}
+\label{sec:\groupid-analysis}
+\maybeinput{parts/analysis}{Member C: parts/analysis.tex}
 
-\\section{Analysis}
-\\label{sec:\\groupid-analysis}
+\section{Limitations and ethics}
+\maybeinput{parts/limitations}{Member C: parts/limitations.tex}
 
-\\input{parts/analysis}
+\section*{Contributions}
+\begin{itemize}[leftmargin=*,nosep]
+\IfFileExists{parts/contrib_A.tex}{\input{parts/contrib_A}}{\item \todo{Member A: parts/contrib\_A.tex}}
+\IfFileExists{parts/contrib_B.tex}{\input{parts/contrib_B}}{\item \todo{Member B: one line in parts/contrib\_B.tex}}
+\IfFileExists{parts/contrib_C.tex}{\input{parts/contrib_C}}{\item \todo{Member C: parts/contrib\_C.tex}}
+\end{itemize}
 
-\\section{Limitations and ethics}
-\\input{parts/limitations}
-
-\\section*{Contributions}
-\\begin{itemize}[leftmargin=*,nosep]
-\\input{parts/contrib_A}
-\\input{parts/contrib_B}
-\\input{parts/contrib_C}
-\\end{itemize}
-
-\\end{document}
+\end{document}

@@ -1,8 +1,36 @@
 # G10 Team Plan: QanoonArena (M1 summary memory + A2 SFT→DPO)
 
-Fill in names: **A (Memory)** = ______ **B (Training)** = ______ **C (Monitoring + report)** = ______
+**A (Memory)** = Shayan Ahmed · **B (Training)** = Momin Munir · **C (Monitoring + report)** = AbdurRehman Ahmed
 
-**Each member's own task list, which stands on its own:** [A: Memory](plan/TASKS_A_memory.md) · [B: Training](plan/TASKS_B_training.md) · [C: Monitoring + report](plan/TASKS_C_monitoring.md). This file is the overview for the whole team.
+**Each member's own task list, which stands on its own:** [Shayan (A)](plan/Shayan_Tasks.md) · [Momin (B)](plan/Momin_Tasks.md) · [AbdurRehman (C)](plan/Abdurrehman_Tasks.md). This file is the overview for the whole team.
+
+---
+
+## Status on 2 Dec: everything except training is set up; only the GPU runs are left
+
+**Fixed in this round (not committed yet):**
+- **The repo had the blank starter kit.** `agent/memory/m1_summary.py` was a stub that raises `NotImplementedError`, so every M1 run, and CI, would have crashed. Restored our M1 memory (plus the `QA_M1_BUDGET` ablation knob, off by default), the drop-policy `agent/cite_check.py`, `tests/test_m1.py`, `MEMORY.md`, `contrib/G10.jsonl`, `review/G10.csv` and `review/to_review_G04.jsonl`.
+- **C's branch `c-monitoring` is merged in.** Its LaTeX had every backslash doubled (`\\documentclass`), and its test called the checker with `corpus=None`; both are fixed.
+- **CI:** the "harness unchanged" step compared against our first commit, which only holds the plan, so it always failed. It now compares against the starter-kit commit. Added a unit-test step. The mock reference score is in `results/accepted_smoke.json` (`M1+A0|mock` = 53.67). The full CI sequence passes locally.
+- **Report:** `report/section.tex` always compiles; a missing part or table shows a red TODO. Every number comes from **`python report/make_tables.py`** (2×2 table, effects, cost, ablation, error counts), so the tables always match `results/`. It scores the ablation against the same G10 baseline tokens, which `harness.summarize` would not do.
+- **Dashboard:** missing versions are left out instead of drawn as 0, mock runs are labelled in red, and test runs (no answers) show tokens and latency from `.pred.jsonl`. Removed the committed mock dashboard image.
+- **`scripts/trace_tools.py`:** `show` prints one conversation turn by turn (Markdown for MEMORY.md, LaTeX rows for the report); `candidates` lists failed turns with a *suggested* E-code for labelling.
+- **`notebooks/run_A.ipynb` and `run_C.ipynb` rebuilt.** They clone `main`, restore finished runs from Drive after a disconnect, run one seed at a time and skip seeds already done, save to Drive after every seed, and include the real-model correction demo, trace tables, error candidates and the whole final integration. Both were run end to end here on the mock backend.
+
+**For Momin (training, untouched here):** the repo's `notebooks/finetune_qlora.ipynb` is the instructor's original (`GROUP="G00"`, `TRAIN_TYPE="A1"`, simple random negatives). Our improved G10 version (hard near-miss negatives, `ABSTAIN_FRAC`) and the drafted `MODEL_CARD.md` with its pair statistics exist only in the old local `qanoonarena-starter` folder. Use or copy them if the current run doesn't already.
+
+**Before anyone runs on Colab:** commit and push this work to `main`. The notebooks clone `main`, and it must contain the M1 code.
+
+**What is left (all needs a T4):**
+| Who | What | Notebook |
+| --- | --- | --- |
+| C | real smoke score (`M1+A0\|hf`) · M0+A0 dev ×3 · M0+A0 test ×3 | `run_C.ipynb` |
+| A | M1+A0 dev ×3 · ablation 256/128 · M1+A0 test ×3 · correction demo · MEMORY.md examples 1 and 3 · trace_failure.tex | `run_A.ipynb` |
+| B | training (in progress) · M0+A2 and M1+A2, dev ×3 and test ×3 · MODEL_CARD.md · training.tex, trace_success.tex, contrib_B.tex | `finetune_qlora.ipynb` |
+| all | label 20 errors each into `errors/ERRORS_<A,B,C>.csv` (start from `errors/candidates_*.csv`) | |
+| C | final-integration cells in `run_C.ipynb`, then compile `report/section.tex` and **trim to 3 pages** (it is already ~3¼ without B's parts; move the two traces to the appendix if needed) | |
+
+Time on a T4: the secret test is 931 turns per seed, roughly 2.5–4 h per seed for M1. Split the 12 test runs across the three accounts.
 
 Deadlines: secret test released **Sat 28 Nov** (open 48 h) · final submission **Mon 30 Nov 23:59** · viva after that (each of us is questioned alone, on *all* of it).
 

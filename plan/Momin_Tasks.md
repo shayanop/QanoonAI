@@ -127,4 +127,4 @@ Open each one in Langfuse (or `traces/`), then give one code, plus an optional s
 - **DPO:** β = 0.1, what chosen and rejected mean, how the hard negatives are built, and what the reward margin plot shows.
 - Why there's no leakage, and what the training cost.
 
-Also read `TASKS_A_memory.md` and `TASKS_C_monitoring.md` so you can answer basic questions on the summary memory, the cite checker and the score formula.
+Also read `Shayan_Tasks.md` and `Abdurrehman_Tasks.md` so you can answer basic questions on the summary memory, the cite checker and the score formula.
