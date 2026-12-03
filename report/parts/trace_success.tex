@@ -1,0 +1,17 @@
+% Success trace: TST-S-0071, M1+A0 seed 13 (rows from scripts/trace_tools.py show --latex)
+\smallskip\noindent\textbf{Success trace (\texttt{TST-S-0071}, M1+A0, seed 13).}\par
+\noindent{\small
+\begin{tabular}{@{}c p{7.2cm} p{4.6cm} l@{}}
+\toprule
+Turn & User (short) & Retrieved (top 3) & Cited \\
+\midrule
+1 & \ldots reading section 54 of the Contract Act, 1872\ldots & CA-54, CA-52, TPA-54 & CA-54 \\
+2 & Now he is demanding that I complete my side\ldots & CA-54, TPA-54, CA-4 & CA-54 \\
+3 & We signed a written agreement in 2024. & CA-54, CA-25, TPA-106 & CA-54 \\
+4 & I will take the papers to my lawyer on Monday. & SRA-54, CA-54, TPA-54 & none \\
+5 & Has the section I mentioned been amended? \ldots & CA-54, CPC-54, TPA-54 & CA-54 \\
+\bottomrule
+\end{tabular}}\par\smallskip
+\noindent At turn~5 \texttt{memory\_read} supplies 62 tokens ending in \texttt{Topic: section 54 of the Contract
+Act, 1872}. The hint puts \texttt{CA-54} first and the bot correctly names the 1981 Federal Laws (Revision and
+Declaration) Ordinance. M0+A0, with only turns 3--4 in view, cited the judgment \texttt{SHC-105154} (E3).

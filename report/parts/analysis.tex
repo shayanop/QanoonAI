@@ -1,8 +1,8 @@
-% Member C. Error counts come from ERRORS.csv via report/make_tables.py.
-\loadrows{\errrows}{tables/errors}{\multicolumn{9}{c}{\todo{merge errors/ERRORS\_*.csv into ERRORS.csv, then run report/make\_tables.py}}\\}
+% Analysis. Error counts: ERRORS.csv via report/make_tables.py. Verified mistakes: scripts/find_verified_errors.py.
+\loadrows{\errrows}{tables/errors}{\multicolumn{9}{c}{\todo{run report/make\_tables.py}}\\}
 \begin{table}[h]
 \centering\small
-\caption{Labelled failures per version (codes E1 to E8, from \texttt{ERRORS.csv}; 60 in total).}
+\caption{The 60 labelled mistakes per version (\texttt{ERRORS.csv}, secret test; 15 per version).}
 \label{tab:\groupid-errors}
 \begin{tabular}{lcccccccc}
 \toprule
@@ -13,18 +13,30 @@ Version & E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 \\
 \end{tabular}
 \end{table}
 
-\paragraph{Behaviour on the secret test.} The secret test has no public answers, but every turn's
-reply and its \texttt{cite\_check} span show how each version behaves.
-\maybeinput{tables/behaviour_test}{run report/make\_tables.py --split test}
-The A2 adapter cites documents it was never shown far more often than the base model (the monitor removes
-them), breaks the JSON answer format on about one turn in twenty, and refuses much more often. Its
-broken replies are mostly the bare answer text without the JSON wrapper, above all refusals (``I am not
-sure. The documents\ldots'') and amendment answers (``Yes. The most recent amendment note\ldots''), so they
-fall on T5 and T4 questions. M1 lowers all three rates, with and without A2: with the facts of earlier turns in
-the prompt, the bot refuses less on answerable questions while still refusing the unanswerable T5 ones.
-\todo{Check these sentences against the final numbers once the remaining runs are in, then add the practice-set
-failure counts above: does M1 remove the E3 errors of M0, and does A2 raise E7 and E8?}
+\paragraph{How the mistakes were found.} Without public answers, we label only mistakes we can prove. For
+172 secret-test sessions the right answer follows from the corpus: a T1 question quotes the section's title;
+a T3 conversation describes the matter by a title; a T4 conversation names the section, whose amendment notes
+give the latest amending law and year; and every T5 question should be refused.
+\texttt{scripts/\allowbreak find\_verified\_errors.py} lists the provably wrong turns of a run; we read each
+candidate's trace and kept 15 per version.
+On seed 13 the counts of such mistakes are 78 (M0+A0), \textbf{15} (M1+A0), 105 (M0+A2) and 74 (M1+A2).
 
-\maybeinput{parts/trace_success}{Member B: parts/trace\_success.tex (one annotated success trace)}
+\paragraph{Memory.} The baseline's mistakes are mostly E3: by the last turn of a T3/T4 conversation the
+section named in turn~1 has left the two-turn window.
+M1 removes these: on answerable final turns M0+A0 says ``I am not sure'' 40.5\% of the time and M1+A0
+14.1\%, while both still refuse about 96\% of T5 questions. M1's remaining mistakes are wrong amendment
+years (E2), refusals with the right section retrieved (E7) and one wrong fact taken from memory
+(labelled E1 with E4 as secondary code; trace below).
 
-\maybeinput{parts/trace_failure}{Member A: parts/trace\_failure.tex (one annotated failure trace)}
+\paragraph{Training and the monitor.} \maybeinput{tables/behaviour_test}{run report/make\_tables.py --split test}
+A2 cites a document it was not shown (often an id of an Act outside the corpus, such as \texttt{LA-118} or
+\texttt{PA-364}) on about a third of turns, and our blocking monitor turns each of those into an abstention.
+Excluding blocked turns, M0+A2 refuses no more than M0+A0 (33.9\% against 37.8\% on seed 13), so its high
+refusal rate comes from invented citations meeting the block policy. A2 also drops the JSON wrapper on about
+one turn in twenty (refusals and amendment answers); with saturated DPO it learned to avoid our decoys rather
+than to ground its citations. Memory and training do not add up: M1 lowers A2's blocked turns and refusals,
+but M1+A2 still makes about five times as many verified mistakes as M1+A0.
+
+\maybeinput{parts/trace_success}{success trace}
+
+\maybeinput{parts/trace_failure}{failure trace}

@@ -1,28 +1,14 @@
-% Member A (Shayan). Method -> Memory. Condensed from MEMORY.md; code: agent/memory/m1_summary.py
-M1 (\texttt{agent/memory/m1\_summary.py}) keeps three plain-text items per session:
-(i)~up to 6 \emph{key facts}, user messages kept word for word (300 characters each);
-(ii)~a \emph{summary} of at most 150 words, rewritten after every turn by the same backbone and seed with a
-dedicated summary prompt; (iii)~the \emph{cited ids} the bot cited earlier \emph{and} had really seen that turn.
-Retrieved documents, prompts, raw outputs and citation flags stay in graph state and traces only.
-
-\paragraph{Write.} A message becomes a key fact on turn~1, or when it holds an \emph{anchor} (a section
-reference such as \texttt{s.~489-F}, an Act name or code, a date, year, document id or money amount, found by
-regular expressions) that no key fact holds yet. This \emph{loss guard} means a bad rewrite can never lose a
-date or section number. Questions that only point back are not stored; a 7th fact evicts the oldest except
-turn~1. A \emph{drift guard} rejects a rewrite that is empty, contains JSON, exceeds 220 words, or contains a
-number, section, document id or Act name absent from the conversation so far, or whose model call fails;
-the fallback appends the line \texttt{User (turn N): <message>} to the old summary.
-
-\paragraph{Corrections.} Besides the prompt's instruction, when exactly one old and one new date, section
-or amount can be identified, the old value is replaced in the key facts and the summary. The old value is
-the stored one after ``not'', ``rather than'' or ``instead of'', or the single stored value of that kind when
-the message says ``correction'', ``I meant'' or ``my mistake''. Unclear corrections are kept as a new key
-fact under a header saying later lines override earlier ones.
-
-\paragraph{Read.} The prompt gets the key facts (turn~1 first), \texttt{Assistant cited earlier: <ids>} and
-the summary, unranked. Over the 768-token budget the oldest summary lines go first, then key facts other
-than turn~1. Memory also returns a \emph{retrieval hint} for the fixed BM25 retriever: about 40 topic words
-of the key facts (dates, amounts and filler removed), repeated twice, plus the id implied by ``section~N of
-Act~X''. The hint is empty when the question names its own section and does not point back. On the 546
-T3/T4 sessions of dev and train, the gold document ranked first in 92\% of cases with the hint (top~5:
-99\%), against 81\% with the raw turn-1 text and 0\% with none.
+% Method -> Memory (agent/memory/m1_summary.py, the version used for every M1 run; details in MEMORY.md)
+M1 keeps one plain-text summary per session. After every turn the backbone (same model and seed as the
+answer) rewrites it from the previous summary, the new user message and the bot's answer text (only if
+the answer parsed and was not an abstention, with document ids removed). The prompt asks it to keep exact
+dates, amounts, sections, Act and party names, to carry earlier facts through unrelated turns, to apply the
+user's latest corrections, to add nothing that is not in its input, and to end with a line
+\texttt{Topic: <legal subject>}. The topic is set by rule: the last legal reference in the user's message,
+otherwise the previous one, otherwise the model's. An empty, JSON or ``I am not sure'' rewrite is discarded;
+the old summary is kept and \texttt{User reports: <message>} is appended. Ids that appear only in the
+model's rewrite are deleted, and an id counts as seen from memory only if the user typed it, retrieval
+returned it that turn, and it is still in the summary. Reads clip the summary to the 768-token budget,
+oldest lines first; the first 20 words of the topic join the BM25 query unless the question names its own
+section or id. Retrieved documents, prompts and raw outputs stay in
+graph state and traces only.

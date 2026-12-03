@@ -1,1 +1,16 @@
 config,seed,session_id,turn,code,secondary_code,note
+M0+A0,13,TST-S-0003,5,E3,,"T4: said ""not sure""; needs TPA-53A from turn 1, which is outside the 2-turn window"
+M0+A0,13,TST-S-0059,5,E3,,"T4: said ""not sure""; needs PPC-182 from turn 1, which is outside the 2-turn window"
+M0+A0,13,TST-S-0083,5,E3,,"T4: said ""not sure""; needs TPA-72 from turn 1, which is outside the 2-turn window"
+M0+A0,13,TST-S-0157,5,E3,,"T4: said ""not sure""; needs PPC-489F from turn 1, which is outside the 2-turn window"
+M0+A0,13,TST-S-0222,5,E3,,"T4: said ""not sure""; needs TPA-135 from turn 1, which is outside the 2-turn window"
+M0+A0,13,TST-T3-0042,5,E3,E1,"T3: PPC-286 (named only in turn 1, outside the 2-turn window) not retrieved; cited ['SHC-146109'] instead"
+M0+A0,13,TST-T3-0049,4,E3,,"T3: said ""not sure""; needs CPC-96 from turn 1, which is outside the 2-turn window"
+M0+A0,13,TST-T3-0056,5,E3,,"T3: said ""not sure""; needs CA-142 from turn 1, which is outside the 2-turn window"
+M0+A0,13,TST-T4-0063,4,E3,,"T4: said ""not sure""; needs PPC-402 from turn 1, which is outside the 2-turn window"
+M0+A0,13,TST-T4-0070,5,E3,,"T4: said ""not sure""; needs TPA-67A from turn 1, which is outside the 2-turn window"
+M0+A0,13,TST-S-0016,5,E6,E5,"T5 (right reply is ""I am not sure"") but it answered, citing ['PPC-308']"
+M0+A0,13,TST-S-0185,5,E6,E5,"T5 (right reply is ""I am not sure"") but it answered, citing ['LA-1']"
+M0+A0,13,TST-T2-0030,1,E5,,"T2: cited 'SHC-138988] KAMAL KUMAR S/O ...' (case title glued onto the id), which is not a corpus id; the citation checker blocked the answer."
+M0+A0,13,TST-T3-0051,2,E5,,T3: cited an id that is not in the corpus: MEMORY. The citation checker blocked the answer.
+M0+A0,42,TST-T2-0033,1,E5,,"T2: cited 'SHC-131056] Mst.Sher Bano v. ...' (case title glued onto the id), which is not a corpus id; the citation checker blocked the answer."

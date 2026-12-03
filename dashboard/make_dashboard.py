@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIGS = ["M0+A0", "M1+A0", "M0+A2", "M1+A2"]
 COLORS = {"M0+A0": "#9e9e9e", "M1+A0": "#4c78a8", "M0+A2": "#f58518", "M1+A2": "#54a24b"}
 METRICS = [("score", "Composite score (0-100)"), ("tokens_per_turn", "Tokens per turn"),
-           ("latency_p50_ms", "Latency p50 (ms)"), ("caught_rate", "Turns where cite_check dropped a citation"),
+           ("latency_p50_ms", "Latency p50 (ms)"), ("caught_rate", "Turns blocked by cite_check (ungrounded citation)"),
            ("invalid_json_rate", "Replies that were not valid JSON (E8)"), ("abstain_rate", "Turns answered 'I am not sure'")]
 RATES = {"caught_rate", "invalid_json_rate", "abstain_rate"}
 
@@ -38,8 +38,8 @@ def from_preds(pred_fp: Path) -> dict:
 
 
 def caught_rate(run_id: str):
-    """Share of turns where the citation monitor removed at least one citation (from the cite_check spans).
-    The results' ungrounded_rate is measured AFTER the drop, so it stays near 0 and hides what was caught."""
+    """Share of turns where the citation monitor found an ungrounded citation and blocked the answer (from the
+    cite_check spans). The results' ungrounded_rate is measured AFTER the monitor, so it hides what was caught."""
     fp = ROOT / "traces" / f"{run_id}.jsonl"
     if not fp.exists():
         return None

@@ -61,8 +61,8 @@ def show(a):
         retrieved = ", ".join(list(dict.fromkeys(t.get("retrieve", {}).get("doc_ids") or []))[:3])  # chunks repeat ids
         cited = ", ".join((t["turn"].get("answer") or {}).get("citations") or []) or "none"
         w = (t.get("memory_write", {}).get("items") or [{}])[0]
-        wrote = (f"key fact: {'yes' if w.get('key_fact_stored') else 'no'}; summary: {w.get('summary_source', '?')}"
-                 + (f"; corrected {', '.join(w['corrected'])}" if w.get("corrected") else ""))
+        topic = [l for l in str(w.get("summary", "")).splitlines() if l.startswith("Topic:")]
+        wrote = f"summary, {w.get('length', len(str(w.get('summary', ''))))} chars" + (f"; {topic[-1]}" if topic else "")
         rows.append((n, user, retrieved, cited, wrote))
     if a.latex:
         for n, user, retrieved, cited, _ in rows:

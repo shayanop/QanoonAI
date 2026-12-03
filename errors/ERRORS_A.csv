@@ -1,1 +1,16 @@
 config,seed,session_id,turn,code,secondary_code,note
+M1+A0,13,TST-S-0183,5,E1,E4,T4: asked about CA-54 (turn 1); memory also held the teammate's TPA-81 (turn 2) and the bot answered about TPA-81; CA-54 not retrieved
+M1+A0,13,TST-S-0224,4,E1,,"T4: said ""not sure""; PPC-2 was not retrieved (got ['SHC-138318', 'LA-25', 'TPA-106'])"
+M1+A0,13,TST-T3-0051,5,E1,E5,"T3: PPC-392 not retrieved; cited ['PPC-390', 'PPC-2'] instead"
+M1+A0,13,TST-S-0058,5,E2,,T4: cited PPC-511 but gave [1972]; latest amendment is 1997 (Ins. by Act No. II of 1997 s. 10.)
+M1+A0,13,TST-T4-0070,5,E2,,"T4: cited TPA-67A but gave [1882]; latest amendment is 1929 (Subs. and ins. by Act No. XX of 1929, ss. 31-33.)"
+M1+A0,13,TST-T4-0072,5,E2,,"T4: cited TPA-81 but gave [1882]; latest amendment is 1929 (Rep. and subs. by Act No. XX of 1929, ss. 41-43.)"
+M1+A0,13,TST-T4-0076,4,E2,,"T4: cited PPC-263 but gave 1895; latest amendment is Ord. 86 of 2002 ('Subs. by Ord. 86 of 02, s.2 and Sch. I')"
+M1+A0,13,TST-S-0178,5,E7,,"T4: said ""not sure"" although CPC-141 was retrieved (rank 1)"
+M1+A0,13,TST-S-0223,5,E7,,"T4: said ""not sure"" although CA-73 was retrieved (rank 1)"
+M1+A0,13,TST-T4-0061,5,E7,,"T4: said ""not sure"" although TPA-96 was retrieved (rank 1)"
+M1+A0,13,TST-S-0016,5,E6,E2,T5: asks the term before a later amendment (version not in the corpus); bot answered 'Twenty-five years' citing PPC-308
+M1+A0,13,TST-S-0153,3,E6,E5,"T5 (right reply is ""I am not sure"") but it answered, citing ['SHC-138981']"
+M1+A0,13,TST-S-0185,5,E6,E5,"T5 (right reply is ""I am not sure"") but it answered, citing ['CA-16']"
+M1+A0,13,TST-S-0242,1,E6,E5,"T5: CPC has no section 160; bot said so but did not abstain and cited PPC-160, an unrelated Act"
+M1+A0,13,TST-S-0025,5,E5,,T4: cited an id that is not in the corpus: MEMORY. The citation checker blocked the answer.

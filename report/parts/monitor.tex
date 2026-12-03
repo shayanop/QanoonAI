@@ -1,27 +1,13 @@
-% Member C. Method -> Citation monitor, automatic test and tracing.
-The \texttt{cite\_check} node (\texttt{agent/cite\_check.py}) runs after generation and before
-\texttt{memory\_write}. A citation is \emph{ungrounded} when its id does not exist in the corpus, or
-is not among the documents the bot saw this turn (retrieved plus memory, compared without the
-\texttt{@version} part). Our policy is to \textbf{drop} ungrounded citations and keep the answer text and
-the abstain flag. Before the test, an id is normalised: a \texttt{\#chunk} suffix is cut, and so is an
-\texttt{@version} the corpus does not have, because the scorer gives credit for such a citation.
-We chose dropping because the score counts every ungrounded citation and citation precision
-penalises wrong ones, so dropping can only help both. \emph{Blocking} (turning the answer into an
-abstention) would cost accuracy and abstain precision on answers that were right apart from one
-extra id, and \emph{flagging} alone would leave the penalty in place. Every decision (\texttt{ungrounded},
-\texttt{normalised}, \texttt{action}) is written to the \texttt{cite\_check} span of the trace.
+% Method -> Citation monitor, automatic test and tracing (agent/cite_check.py)
+The \texttt{cite\_check} node runs after generation. A citation is ungrounded when it is not in the corpus or
+was not among the documents the bot saw this turn (retrieved plus confirmed memory ids; a base id may refer
+to a retrieved version, an explicit \texttt{@version} must match exactly). Our policy is to \textbf{block}:
+if any citation is ungrounded, the answer is replaced by ``I am not sure. I could not verify all cited
+sources in the available documents.'' with no citations. Blocking keeps an unsupported claim from reaching
+the user; the offending ids and the action are written to the trace.
 
-\paragraph{Automatic test.} A GitHub Actions workflow (\texttt{.github/workflows/regression.yml}) runs on
-every push and pull request. It checks that \texttt{harness/} is identical to the starter kit, validates
-our Step~1 file, runs the 30 smoke conversations for M1+A0 and fails if the composite score falls more
-than 2 points below the accepted score in \texttt{results/accepted\_smoke.json}, and checks that every
-turn has its five spans. The free runners have no GPU, so CI uses the mock backend: this guards the
-pipeline and the memory code. The same gate with the real model (\texttt{hf} backend, key
-\texttt{M1+A0|hf}) is run on a Colab T4 before a change is accepted (\texttt{notebooks/run\_C.ipynb});
-\texttt{scripts/pre-push} runs it locally on a machine that has a GPU.
-
-\paragraph{Tracing.} Every turn is a trace with a root \texttt{turn} span and the five child spans
-\texttt{memory\_read}, \texttt{retrieve}, \texttt{generate}, \texttt{cite\_check} and \texttt{memory\_write},
-holding the memory text, retrieved ids and scores, raw output, tokens and latency. Traces are written to
-\texttt{traces/} and mirrored over OpenTelemetry to one shared Langfuse Cloud project, so runs from all
-three members' machines appear in one dashboard.
+\paragraph{Automatic test and tracing.} On every push, GitHub Actions checks that \texttt{harness/} is
+unchanged, validates our Step~1 file, runs the unit tests and the 30 smoke conversations (failing on a drop
+of more than 2 points; mock backend, as runners have no GPU; \texttt{scripts/pre-push} runs the same gate
+with the real model), and checks that every turn has all five spans. Every turn is traced to
+\texttt{traces/} and, over OpenTelemetry, to Langfuse.

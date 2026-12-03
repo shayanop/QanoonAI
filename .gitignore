@@ -18,3 +18,7 @@ secret_test_questions.jsonl
 
 # raw download of Colab runs; its files are copied into results/ and traces/
 G10_Secret_Test_Partial_*/
+# run workspace copy (holds a 254 MB training archive; GitHub rejects files over 100 MB)
+G10_Submission_*/
+G10_Final_Submission/
+G10_Final_Submission.zip

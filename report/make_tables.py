@@ -133,8 +133,8 @@ def main():
             return f"{100 * mean(v):.1f}\\%" if v else "n/a"
         parts = [f"{c} {pct(c, 'caught_rate')} / {pct(c, 'invalid_json_rate')} / {pct(c, 'abstain_rate')}"
                  for c in CONFIGS if c in beh]
-        write(f"behaviour_{tag}.tex", "Share of turns where the citation monitor dropped a citation / reply was not "
-              "valid JSON / reply was ``I am not sure'': " + "; ".join(parts) + ".\n")
+        write(f"behaviour_{tag}.tex", "Share of turns blocked by the citation monitor / reply not valid JSON / "
+              "reply ``I am not sure'' (blocked turns included): " + "; ".join(parts) + ".\n")
 
     err_fp = ROOT / "ERRORS.csv"
     if err_fp.exists():

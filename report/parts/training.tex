@@ -1,0 +1,12 @@
+% Method -> Training (details and curves in MODEL_CARD.md)
+\texttt{harness.build\_sft\_data} produced 1,851 SFT examples from the training split, and
+\texttt{scripts/\allowbreak build\_dpo\_data.py} produced 1,851 preference pairs (187 on abstention turns); both passed
+\texttt{harness.leakage\_check}. For an answerable turn the rejected answer is the reference with one gold
+citation swapped for a decoy: a document shown in the prompt, ranked by same-Act section proximity and then
+by overlap with the question (a BM25 search of the corpus if the prompt has none), never a gold id. For an
+abstention turn the rejected answer confidently claims the top decoy governs the issue. Long prompts were
+fitted into 2,048 tokens by trimming only the document block. QLoRA (NF4, $r{=}16$, $\alpha{=}32$, dropout
+0.05) ran SFT for 2 epochs at $2{\times}10^{-4}$, then DPO for 1 epoch from A1 with a frozen A1 reference
+($\beta{=}0.1$, $5{\times}10^{-5}$), seed 13, on one Kaggle T4: 437.9 + 567.3 minutes, 16.75 GPU-hours.
+DPO saturated early (preference accuracy 1.0, loss
+${\approx}10^{-4}$, reward margin ${\approx}15$): the decoys were too easy to separate.

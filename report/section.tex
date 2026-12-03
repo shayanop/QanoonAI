@@ -18,11 +18,12 @@
 
 % ---- fill these in ---------------------------------------------------
 \newcommand{\groupid}{G10}
-\newcommand{\memtype}{M1 (rolling summary memory)}
+\newcommand{\memtype}{M1 (summary memory)}
 \newcommand{\traintype}{A2 (QLoRA SFT + DPO)}
 \newcommand{\members}{Shayan Ahmed, Momin Munir, AbdurRehman Ahmed}
 % ----------------------------------------------------------------------
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\setlength{\emergencystretch}{3em}  % lets lines with long \texttt file names break instead of overflowing
 % \maybeinput{file}{what is missing}: input the file if it exists, else a red TODO
 \newcommand{\maybeinput}[2]{\IfFileExists{#1.tex}{\input{#1}}{\todo{#2}}}
 % \loadrows{\name}{file}{fallback row}: call before a tabular, then put \name between \midrule and
@@ -61,11 +62,21 @@
 \section{Limitations and ethics}
 \maybeinput{parts/limitations}{Member C: parts/limitations.tex}
 
+\enlargethispage{2\baselineskip}  % keep the last contribution line on page 3 (body limit: 3 pages)
 \section*{Contributions}
 \begin{itemize}[leftmargin=*,nosep]
 \IfFileExists{parts/contrib_A.tex}{\input{parts/contrib_A}}{\item \todo{Member A: parts/contrib\_A.tex}}
 \IfFileExists{parts/contrib_B.tex}{\input{parts/contrib_B}}{\item \todo{Member B: one line in parts/contrib\_B.tex}}
 \IfFileExists{parts/contrib_C.tex}{\input{parts/contrib_C}}{\item \todo{Member C: parts/contrib\_C.tex}}
 \end{itemize}
+
+\IfFileExists{../dashboard/dashboard_test.png}{%
+\appendix
+\section{Monitoring dashboard}
+\noindent The four versions on the secret test, built from \texttt{results/} and the trace
+\texttt{cite\_check} spans by \texttt{dashboard/make\_dashboard.py}. Bars are means over the seeds run
+($n$ shown); error bars span the seeds. The score panel is empty because the secret test has no public answers.
+
+\medskip\noindent\includegraphics[width=\linewidth]{../dashboard/dashboard_test.png}}{}
 
 \end{document}

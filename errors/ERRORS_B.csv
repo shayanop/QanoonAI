@@ -1,0 +1,31 @@
+config,seed,session_id,turn,code,secondary_code,note
+M0+A2,13,TST-S-0003,5,E3,,"T4: said ""not sure""; needs TPA-53A from turn 1, which is outside the 2-turn window"
+M0+A2,13,TST-S-0063,5,E3,,"T4: said ""not sure""; needs PPC-298B from turn 1, which is outside the 2-turn window"
+M0+A2,13,TST-S-0157,5,E3,,"T4: said ""not sure""; needs PPC-489F from turn 1, which is outside the 2-turn window"
+M0+A2,13,TST-T3-0041,5,E3,,"T3: said ""not sure""; needs PPC-304 from turn 1, which is outside the 2-turn window"
+M0+A2,13,TST-T3-0052,5,E3,,"T3: said ""not sure""; needs PPC-450 from turn 1, which is outside the 2-turn window"
+M0+A2,13,TST-T4-0067,4,E3,,"T4: said ""not sure""; needs PPC-154 from turn 1, which is outside the 2-turn window"
+M0+A2,13,TST-S-0019,1,E8,,"T5: reply is not valid JSON: ""I am not sure. The documents provided do not contain this pr..."""
+M0+A2,13,TST-S-0171,4,E8,,"T4: reply is not valid JSON: ""Yes. The text of section 113 of the Transfer of Property Act..."""
+M0+A2,13,TST-T3-0044,4,E8,,"T3: reply is not valid JSON: ""Section 31 of the Transfer of Property Act, 1882 (Transfer o..."""
+M0+A2,13,TST-T5-0082,1,E8,,"T5: reply is not valid JSON: ""I am not sure. The documents provided do not contain this pr..."""
+M0+A2,13,TST-S-0193,1,E6,E5,"T5 (right reply is ""I am not sure"") but it answered, citing ['SHC-100015']"
+M0+A2,13,TST-S-0248,1,E6,E5,"T5 (right reply is ""I am not sure"") but it answered, citing ['SHC-100015']"
+M0+A2,13,TST-S-0249,2,E6,E5,"T5 (right reply is ""I am not sure"") but it answered, citing ['SHC-143887']"
+M1+A2,13,TST-S-0003,5,E8,,"T4: reply is not valid JSON: ""I am sure. The provision I mentioned was added by the Transf..."""
+M1+A2,13,TST-S-0171,4,E8,,"T4: reply is not valid JSON: ""Yes. The text of section 54 of the Contract Act, 1872 has be..."""
+M1+A2,13,TST-T5-0082,1,E8,,"T5: reply is not valid JSON: ""I am not sure. The documents provided do not contain this pr..."""
+M1+A2,13,TST-S-0183,5,E1,E5,T4: CA-54 not retrieved; cited ['TPA-81'] instead
+M1+A2,13,TST-T3-0044,4,E1,,"T3: said ""not sure""; TPA-22 was not retrieved (got ['TPA-133', 'TPA-12', 'TPA-77'])"
+M1+A2,13,TST-T3-0048,5,E1,,"T3: said ""not sure""; TPA-122 was not retrieved (got ['TPA-133', 'TPA-12', 'TPA-77'])"
+M1+A2,13,TST-T3-0052,5,E1,,"T3: said ""not sure""; PPC-450 was not retrieved (got ['SHC-122208', 'SHC-122208', 'PPC-171D'])"
+M1+A2,13,TST-S-0038,5,E7,,"T4: said ""not sure"" although CA-54 was retrieved (rank 2)"
+M1+A2,13,TST-S-0084,5,E7,,"T4: said ""not sure"" although PPC-337X was retrieved (rank 1)"
+M1+A2,13,TST-S-0178,5,E7,,"T4: said ""not sure"" although CPC-141 was retrieved (rank 1)"
+M1+A2,13,TST-S-0151,5,E2,,"T4: cited PPC-438 but gave [1860]; latest amendment is 1972 (Subs. by the Law Reforms Ordinance, 1972 (12 of 19)"
+M1+A2,13,TST-T4-0061,5,E2,,"T4: cited TPA-96 but gave [1882, 1975]; latest amendment is 1908 (Rep. by the Code of Civil Procedure, 1908 (Act No.)"
+M1+A2,13,TST-S-0016,5,E6,E5,"T5 (right reply is ""I am not sure"") but it answered, citing ['PPC-308']"
+M1+A2,13,TST-S-0193,1,E6,E5,"T5 (right reply is ""I am not sure"") but it answered, citing ['SHC-100015']"
+M0+A2,13,TST-T3-0045,2,E5,,T3: cited an id that is not in the corpus: LA-118. The citation checker blocked the answer.
+M0+A2,13,TST-T4-0079,4,E5,,T4: cited an id that is not in the corpus: PC-126. The citation checker blocked the answer.
+M1+A2,13,TST-T3-0044,2,E5,,T3: cited an id that is not in the corpus: PA-364. The citation checker blocked the answer.

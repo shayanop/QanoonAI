@@ -1,20 +1,19 @@
-% Member A (Shayan). One annotated FAILURE trace from a real (hf) M1+A0 run.
-% notebooks/run_A.ipynb, cell "A7. Trace -> LaTeX", prints the table rows and memory_read text for a session.
-% Candidate: DEV-T4-0074 (gold CPC-96; on mock the bot cited TPA-96). Re-check it on the hf trace first.
-\paragraph{Failure trace (M1+A0, \todo{session id}, seed 13, gold \todo{doc id}).}
-{\small
-\begin{tabular}{@{}clll@{}}
+% Failure trace: TST-S-0183, M1+A0 seed 13 (rows from scripts/trace_tools.py show --latex)
+\smallskip\noindent\textbf{Failure trace (\texttt{TST-S-0183}, M1+A0, seed 13).}\par
+\noindent{\small
+\begin{tabular}{@{}c p{7.2cm} p{4.6cm} l@{}}
 \toprule
-Turn & User (short) & Retrieved (top 3) & Bot cited \\
+Turn & User (short) & Retrieved (top 3) & Cited \\
 \midrule
-\todo{paste rows from run\_A.ipynb} & & & \\
+1 & I have been given section 54 of the Contract Act\ldots & CA-54, CA-52, CA-51 & CA-54 \\
+2 & My teammate has section 81 of the TPA, 1882\ldots & TPA-81, TPA-56, TPA-8 & TPA-81 \\
+3 & The moot problem is about a builder\ldots & TPA-81, TPA-54, TPA-105 & CA-54 \\
+4 & Our coach wants every point backed by statute. & TPA-81, TPA-9, TPA-7 & TPA-81 \\
+5 & Only my section, not my teammate's: amended? & TPA-81, TPA-106, TPA-53 & TPA-81 \\
 \bottomrule
-\end{tabular}}
-
-\noindent\texttt{memory\_read} at the failing turn (\todo{N} tokens):
-{\small\begin{verbatim}
-TODO: paste the memory_read text from run_A.ipynb
-\end{verbatim}}
-\todo{What memory\_write stored each turn (key fact? summary from model or fallback? cited ids), what the
-hint pulled in, where it went wrong, the E-code from ERRORS\_A.csv, and which memory rule caused it or
-failed to prevent it.}
+\end{tabular}}\par\smallskip
+\noindent The topic rule takes the user's \emph{latest} legal reference, so after turn~2
+\texttt{memory\_write} sets \texttt{Topic: section 81 of the Transfer of Property Act, 1882}. At turn~5 the
+257-token summary still mentions section~54, but the topic hint makes \texttt{TPA-81} the top document, and
+the bot reports TPA-81's amendment (Act XX of 1929) instead of CA-54's (1981 ordinance). Labelled E1/E4:
+the rule that makes the success trace work cannot tell ``my section'' from ``my teammate's''.
