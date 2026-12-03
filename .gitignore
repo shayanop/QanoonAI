@@ -15,3 +15,6 @@ report/*.out
 results/G10MOCK_*
 results/*_smoke_s*
 secret_test_questions.jsonl
+
+# raw download of Colab runs; its files are copied into results/ and traces/
+G10_Secret_Test_Partial_*/

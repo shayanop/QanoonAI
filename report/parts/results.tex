@@ -4,7 +4,7 @@ over the three fixed seeds, with 95\% bootstrap confidence intervals over conver
 test has no public answers, so it is scored only by the instructor.
 
 \loadrows{\mainrows}{tables/table_2x2_dev}{\multicolumn{7}{c}{\todo{run report/make\_tables.py}}\\}
-\loadrows{\costrows}{tables/cost_dev}{\multicolumn{5}{c}{\todo{run report/make\_tables.py}}\\}
+\loadrows{\costrows}{tables/cost_test}{\multicolumn{6}{c}{\todo{run report/make\_tables.py --split test}}\\}
 \begin{table}[h]
 \centering
 \caption{Four versions of group \groupid{} on the practice set (mean of 3 seeds, 95\% CI).}
@@ -26,11 +26,12 @@ Version & Score & Accuracy & Citation F1 & Abstain F1 & Memory recall & Tokens/t
 
 \begin{table}[h]
 \centering\small
-\caption{Cost of each version (practice set, mean of 3 seeds).}
+\caption{Cost of each version on the secret test (371 conversations, 931 turns per run, T4 GPU; mean over
+the seeds run).}
 \label{tab:\groupid-cost}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
-Version & Latency p50 (ms) & Latency p95 (ms) & Tokens/turn & Training GPU-hours \\
+Version & Latency p50 (ms) & Latency p95 (ms) & Tokens/turn & Seeds & Training GPU-hours \\
 \midrule
 \costrows
 \bottomrule

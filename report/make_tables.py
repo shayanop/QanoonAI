@@ -45,9 +45,20 @@ def run_summaries(group: str, split: str) -> dict[str, list[dict]]:
             m = json.loads(fp.read_text())
             if "MOCK" in m.get("warning", ""):
                 print(f"WARNING: {fp.name} is a mock run; it must not be submitted")
-            if m.get("summary"):
-                out.setdefault(c, []).append(m["summary"])
+            s = m.get("summary") or from_preds(fp.with_name(fp.name[:-5] + ".pred.jsonl"))
+            if s:
+                out.setdefault(c, []).append(s)
     return out
+
+
+def from_preds(fp: Path) -> dict:
+    """Cost of a run with no gold answers (secret test): every turn's tokens and latency are in .pred.jsonl."""
+    if not fp.exists():
+        return {}
+    rows = [json.loads(l) for l in fp.read_text(encoding="utf-8").splitlines() if l.strip()]
+    lat = sorted(r["latency_ms"] for r in rows)
+    return {"tokens_per_turn": mean(r["tokens_in"] + r["tokens_out"] for r in rows), "latency_p50_ms": lat[len(lat) // 2],
+            "latency_p95_ms": lat[min(len(lat) - 1, int(0.95 * len(lat)))]} if rows else {}
 
 
 def write(name: str, text: str):
@@ -81,7 +92,7 @@ def main():
                 continue
             p50, p95 = mean(x["latency_p50_ms"] for x in s), mean(x["latency_p95_ms"] for x in s)
             tok = mean(x["tokens_per_turn"] for x in s)
-            lines.append(f"{c} & {p50:.0f} & {p95:.0f} & {tok:.0f} & {gpu if c.endswith('A2') else 0} \\\\")
+            lines.append(f"{c} & {p50:.0f} & {p95:.0f} & {tok:.0f} & {len(s)} & {gpu if c.endswith('A2') else 0} \\\\")
         write(f"cost_{tag}.tex", "\n".join(lines) + "\n")
 
     # Ablation: the G10ABL* groups have no M0+A0 of their own, so harness.summarize would give them full
@@ -111,6 +122,19 @@ def main():
         write(f"ablation_{tag}.tex", "\n".join(abl) + "\n")
         if base_tok is None:
             print("WARNING: no G10 M0+A0 results yet, so ablation scores use full efficiency marks")
+
+    # Behaviour on this split from the prediction files and cite_check spans (works without gold answers)
+    sys.path.insert(0, str(ROOT / "dashboard"))
+    from make_dashboard import load as dash_load
+    beh, _ = dash_load(a.group, a.split)
+    if beh:
+        def pct(c, k):
+            v = [s[k] for s in beh.get(c, []) if k in s]
+            return f"{100 * mean(v):.1f}\\%" if v else "n/a"
+        parts = [f"{c} {pct(c, 'caught_rate')} / {pct(c, 'invalid_json_rate')} / {pct(c, 'abstain_rate')}"
+                 for c in CONFIGS if c in beh]
+        write(f"behaviour_{tag}.tex", "Share of turns where the citation monitor dropped a citation / reply was not "
+              "valid JSON / reply was ``I am not sure'': " + "; ".join(parts) + ".\n")
 
     err_fp = ROOT / "ERRORS.csv"
     if err_fp.exists():

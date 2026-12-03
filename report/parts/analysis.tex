@@ -13,10 +13,17 @@ Version & E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 \\
 \end{tabular}
 \end{table}
 
-\todo{What the interaction and the failure counts tell us. Expected pattern to check against the
-numbers: M0 versions should show many E3 (the 2-turn window loses turn~1 facts) that M1 removes;
-A2 should lower E5/E6 (wrong or unsupported citations, answering instead of abstaining) and may raise E7
-(over-abstaining). Say whether that held, with counts.}
+\paragraph{Behaviour on the secret test.} The secret test has no public answers, but every turn's
+reply and its \texttt{cite\_check} span show how each version behaves.
+\maybeinput{tables/behaviour_test}{run report/make\_tables.py --split test}
+The A2 adapter cites documents it was never shown far more often than the base model (the monitor removes
+them), breaks the JSON answer format on about one turn in twenty, and refuses much more often. Its
+broken replies are mostly the bare answer text without the JSON wrapper, above all refusals (``I am not
+sure. The documents\ldots'') and amendment answers (``Yes. The most recent amendment note\ldots''), so they
+fall on T5 and T4 questions. M1 lowers all three rates, with and without A2: with the facts of earlier turns in
+the prompt, the bot refuses less on answerable questions while still refusing the unanswerable T5 ones.
+\todo{Check these sentences against the final numbers once the remaining runs are in, then add the practice-set
+failure counts above: does M1 remove the E3 errors of M0, and does A2 raise E7 and E8?}
 
 \maybeinput{parts/trace_success}{Member B: parts/trace\_success.tex (one annotated success trace)}
 

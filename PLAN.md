@@ -21,6 +21,10 @@
 
 **Before anyone runs on Colab:** commit and push this work to `main`. The notebooks clone `main`, and it must contain the M1 code.
 
+**Update 3 Dec: secret test 9 of 12 runs are in.** All 9 checked: complete (931 replies, 371 sessions), hf backend, same config/prompt/corpus hashes, one adapter hash (`5c627d574065`). Copied byte for byte into `results/`. Traces split into `traces/` and re-bundled with the harness: `submission/G10_traces_test.jsonl.gz` (8,379 turns, all 5 spans, OK). Built `dashboard/dashboard_test.png`, `report/tables/cost_test.tex` and `behaviour_test.tex`.
+- **Still missing on the test set:** M1+A0 seeds 42 and 2026 (about 6 h each), and M1+A2 seed 2026 (about 5 h). The run notebooks skip the seeds already in Drive.
+- **Still missing entirely: every practice-set (dev) run.** Without them there is no 2×2 table, no effects, no ablation and no error labels (Step 5's 20 marks and most of Step 6). Dev is 241 turns per run, about a quarter of a test run.
+
 **What is left (all needs a T4):**
 | Who | What | Notebook |
 | --- | --- | --- |

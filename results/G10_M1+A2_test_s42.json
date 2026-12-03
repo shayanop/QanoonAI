@@ -1,0 +1,19 @@
+{
+  "run_id": "G10_M1+A2_test_s42_20261202-124020",
+  "group_id": "G10",
+  "config": "M1+A2",
+  "memory": "M1",
+  "adapter": "A2",
+  "seed": 42,
+  "split": "test",
+  "config_hash": "f1c935f7080e",
+  "adapter_hash": "5c627d574065",
+  "backend": "hf",
+  "prompt_hash": "20043fdea53f",
+  "corpus_hash": "6e449a2a1669",
+  "n_sessions": 371,
+  "wall_clock_s": 18457.9,
+  "python": "3.13.16",
+  "summary": {},
+  "warning": ""
+}

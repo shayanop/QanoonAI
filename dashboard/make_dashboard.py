@@ -21,17 +21,31 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIGS = ["M0+A0", "M1+A0", "M0+A2", "M1+A2"]
 COLORS = {"M0+A0": "#9e9e9e", "M1+A0": "#4c78a8", "M0+A2": "#f58518", "M1+A2": "#54a24b"}
 METRICS = [("score", "Composite score (0-100)"), ("tokens_per_turn", "Tokens per turn"),
-           ("latency_p50_ms", "Latency p50 (ms)"), ("ungrounded_rate", "Turns with ungrounded citations")]
+           ("latency_p50_ms", "Latency p50 (ms)"), ("caught_rate", "Turns where cite_check dropped a citation"),
+           ("invalid_json_rate", "Replies that were not valid JSON (E8)"), ("abstain_rate", "Turns answered 'I am not sure'")]
+RATES = {"caught_rate", "invalid_json_rate", "abstain_rate"}
 
 
 def from_preds(pred_fp: Path) -> dict:
-    """tokens/latency for runs without gold answers (secret test)."""
-    rows = [json.loads(l) for l in pred_fp.read_text(encoding="utf-8").splitlines() if l.strip()]
+    """Per-turn numbers every run has, with or without gold answers (the secret test has none)."""
+    rows = [json.loads(l) for l in pred_fp.read_text(encoding="utf-8").splitlines() if l.strip()] if pred_fp.exists() else []
     if not rows:
         return {}
     lat = sorted(r["latency_ms"] for r in rows)
-    return {"tokens_per_turn": mean(r["tokens_in"] + r["tokens_out"] for r in rows),
-            "latency_p50_ms": lat[len(lat) // 2]}
+    return {"tokens_per_turn": mean(r["tokens_in"] + r["tokens_out"] for r in rows), "latency_p50_ms": lat[len(lat) // 2],
+            "invalid_json_rate": mean(0 if r["answer"].get("parse_ok", True) else 1 for r in rows),
+            "abstain_rate": mean(1 if r["answer"].get("abstain") else 0 for r in rows)}
+
+
+def caught_rate(run_id: str):
+    """Share of turns where the citation monitor removed at least one citation (from the cite_check spans).
+    The results' ungrounded_rate is measured AFTER the drop, so it stays near 0 and hides what was caught."""
+    fp = ROOT / "traces" / f"{run_id}.jsonl"
+    if not fp.exists():
+        return None
+    flags = [json.loads(l)["attributes"].get("n_ungrounded", 0) for l in fp.read_text(encoding="utf-8").splitlines()
+             if '"name": "cite_check"' in l]
+    return mean(1 if n else 0 for n in flags) if flags else None
 
 
 def load(group: str, split: str) -> tuple[dict[str, list[dict]], bool]:
@@ -40,7 +54,10 @@ def load(group: str, split: str) -> tuple[dict[str, list[dict]], bool]:
         for fp in sorted((ROOT / "results").glob(f"{group}_{c}_{split}_s*.json")):
             m = json.loads(fp.read_text())
             mock |= "MOCK" in m.get("warning", "")
-            s = m.get("summary") or from_preds(fp.with_name(fp.name[:-5] + ".pred.jsonl"))
+            s = {**from_preds(fp.with_name(fp.name[:-5] + ".pred.jsonl")), **(m.get("summary") or {})}
+            cr = caught_rate(m.get("run_id", ""))
+            if cr is not None:
+                s["caught_rate"] = cr
             if s:
                 runs.setdefault(c, []).append(s)
     return runs, mock
@@ -56,13 +73,14 @@ def main():
         if not runs:
             print(f"no results for {a.group} {split}; skipped")
             continue
-        fig, axes = plt.subplots(2, 2, figsize=(11, 7))
+        fig, axes = plt.subplots(2, 3, figsize=(15, 7.5))
         for ax, (key, title) in zip(axes.flat, METRICS):
             cfgs = [c for c in CONFIGS if c in runs and all(key in s for s in runs[c])]
-            ax.set_title(title)
+            ax.set_title(title, fontsize=11)
             ax.yaxis.grid(True, linestyle="--", alpha=0.4)
             if not cfgs:
-                ax.text(0.5, 0.5, "n/a (no answers for this split)", ha="center", va="center", transform=ax.transAxes)
+                why = "no answers for this split" if key == "score" else "no trace files in traces/"
+                ax.text(0.5, 0.5, f"n/a ({why})", ha="center", va="center", transform=ax.transAxes)
                 ax.set_xticks([])
                 continue
             vals = [[s[key] for s in runs[c]] for c in cfgs]
@@ -70,7 +88,7 @@ def main():
             err = [[m - min(v) for m, v in zip(means, vals)], [max(v) - m for m, v in zip(means, vals)]]
             bars = ax.bar(cfgs, means, yerr=err, capsize=5, color=[COLORS[c] for c in cfgs])
             for b, m, v in zip(bars, means, vals):
-                label = f"{m:.1%}" if key == "ungrounded_rate" else f"{m:.0f}" if m >= 100 else f"{m:.2f}"
+                label = f"{m:.1%}" if key in RATES else f"{m:.0f}" if m >= 100 else f"{m:.2f}"
                 ax.annotate(f"{label}\nn={len(v)}", (b.get_x() + b.get_width() / 2, b.get_height()),
                             ha="center", va="bottom", fontsize=8, xytext=(0, 2), textcoords="offset points")
             ax.margins(y=0.25)
