@@ -10,6 +10,7 @@ need answers are marked n/a and tokens/latency are computed from the .pred.jsonl
 """
 import argparse
 import json
+import sys
 from pathlib import Path
 from statistics import mean
 
@@ -48,19 +49,34 @@ def caught_rate(run_id: str):
     return mean(1 if n else 0 for n in flags) if flags else None
 
 
-def load(group: str, split: str) -> tuple[dict[str, list[dict]], bool]:
-    runs, mock = {}, False
+def estimated_scores(group: str) -> dict:
+    """Secret test has no answers: use scripts/estimate_scores.py (172 corpus-checkable sessions), if available."""
+    try:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from estimate_scores import estimate
+        return estimate(group)[0]
+    except Exception as e:  # e.g. secret_test_questions.jsonl not present
+        print(f"(no estimated score: {e})")
+        return {}
+
+
+def load(group: str, split: str) -> tuple[dict[str, list[dict]], bool, bool]:
+    runs, mock, estimated = {}, False, False
+    est = estimated_scores(group) if split == "test" else {}
     for c in CONFIGS:
         for fp in sorted((ROOT / "results").glob(f"{group}_{c}_{split}_s*.json")):
             m = json.loads(fp.read_text())
             mock |= "MOCK" in m.get("warning", "")
             s = {**from_preds(fp.with_name(fp.name[:-5] + ".pred.jsonl")), **(m.get("summary") or {})}
+            if "score" not in s and m.get("seed") in est.get(c, {}):
+                s["score"] = est[c][m["seed"]]["score"]
+                estimated = True
             cr = caught_rate(m.get("run_id", ""))
             if cr is not None:
                 s["caught_rate"] = cr
             if s:
                 runs.setdefault(c, []).append(s)
-    return runs, mock
+    return runs, mock, estimated
 
 
 def main():
@@ -69,13 +85,15 @@ def main():
     p.add_argument("--splits", nargs="+", default=["dev", "test"])
     a = p.parse_args()
     for split in a.splits:
-        runs, mock = load(a.group, split)
+        runs, mock, estimated = load(a.group, split)
         if not runs:
             print(f"no results for {a.group} {split}; skipped")
             continue
         fig, axes = plt.subplots(2, 3, figsize=(15, 7.5))
         for ax, (key, title) in zip(axes.flat, METRICS):
             cfgs = [c for c in CONFIGS if c in runs and all(key in s for s in runs[c])]
+            if key == "score" and estimated:
+                title = "Composite score, ESTIMATED\n(172 corpus-checkable sessions)"
             ax.set_title(title, fontsize=11)
             ax.yaxis.grid(True, linestyle="--", alpha=0.4)
             if not cfgs:

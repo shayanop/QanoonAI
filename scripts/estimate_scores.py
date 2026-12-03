@@ -56,31 +56,46 @@ def rows_of(pred_file):
     return rows
 
 
-runs = collections.defaultdict(dict)
-for f in sorted(glob.glob(str(ROOT / "results" / "G10_*_test_s*.pred.jsonl"))):
-    cfg, seed = Path(f).name[4:].split("_test_s")
-    runs[cfg][int(seed.split(".")[0])] = rows_of(f)
-base = mean(aggregate(r, W)["tokens_per_turn"] for r in runs["M0+A0"].values())
-print(f"{len(GOLD)} checkable sessions; baseline tokens/turn on them {base:.0f}\n")
-keys = ["score", "accuracy", "citation_f1", "abstain_f1", "memory_recall", "efficiency"]
-print(f"{'version':7} {'seeds':5} " + " ".join(f"{k:>13}" for k in keys))
-tex = []
-for cfg in ("M0+A0", "M1+A0", "M0+A2", "M1+A2"):
-    if not runs[cfg]:
-        continue
-    per = [aggregate(r, W, base) for r in runs[cfg].values()]
-    cell = lambda k: f"{mean(x[k] for x in per):7.3f}" + (f"±{stdev(x[k] for x in per):.2f}" if len(per) > 1 else "      ")
-    print(f"{cfg:7} {len(per):5} " + " ".join(f"{cell(k):>13}" for k in keys))
-    # cost columns use every turn of the run (all 371 sessions), not only the checkable ones
-    allp = [[json.loads(l) for l in Path(f).read_text(encoding="utf-8").splitlines()]
-            for f in sorted(glob.glob(str(ROOT / "results" / f"G10_{cfg}_test_s*.pred.jsonl")))]
-    tok = mean(mean(p["tokens_in"] + p["tokens_out"] for p in ps) for ps in allp)
-    p50 = mean(sorted(p["latency_ms"] for p in ps)[len(ps) // 2] for ps in allp) / 1000
-    sc = mean(x["score"] for x in per)
-    spread = f" $\\pm$ {stdev(x['score'] for x in per):.1f}" if len(per) > 1 else ""
-    tex.append(f"{cfg} & {sc:.1f}{spread} & {mean(x['accuracy'] for x in per):.2f} & {mean(x['citation_f1'] for x in per):.2f}"
-               f" & {mean(x['memory_recall'] for x in per):.2f} & {tok:.0f} & {p50:.1f} & {len(per)} \\\\")
-if "--latex" in sys.argv:
-    out = ROOT / "report" / "tables" / "estimate_test.tex"
-    out.write_text("\n".join(tex) + "\n", encoding="utf-8")
-    print("\nwrote", out)
+def estimate(group="G10"):
+    """{config: {seed: aggregate() dict}} for every secret-test run of the group (used by the dashboard too)."""
+    runs = collections.defaultdict(dict)
+    for f in sorted(glob.glob(str(ROOT / "results" / f"{group}_*_test_s*.pred.jsonl"))):
+        cfg, seed = Path(f).name[len(group) + 1:].split("_test_s")
+        runs[cfg][int(seed.split(".")[0])] = rows_of(f)
+    base = mean(aggregate(r, W)["tokens_per_turn"] for r in runs["M0+A0"].values()) if runs.get("M0+A0") else None
+    return {cfg: {seed: aggregate(r, W, base) for seed, r in by_seed.items()} for cfg, by_seed in runs.items()}, base
+
+
+def main():
+    scores, base = estimate()
+    print(f"{len(GOLD)} checkable sessions; baseline tokens/turn on them {base:.0f}\n")
+    report(scores)
+
+
+def report(scores):
+    keys = ["score", "accuracy", "citation_f1", "abstain_f1", "memory_recall", "efficiency"]
+    print(f"{'version':7} {'seeds':5} " + " ".join(f"{k:>13}" for k in keys))
+    tex = []
+    for cfg in ("M0+A0", "M1+A0", "M0+A2", "M1+A2"):
+        if not scores.get(cfg):
+            continue
+        per = list(scores[cfg].values())
+        cell = lambda k: f"{mean(x[k] for x in per):7.3f}" + (f"±{stdev(x[k] for x in per):.2f}" if len(per) > 1 else "      ")
+        print(f"{cfg:7} {len(per):5} " + " ".join(f"{cell(k):>13}" for k in keys))
+        # cost columns use every turn of the run (all 371 sessions), not only the checkable ones
+        allp = [[json.loads(l) for l in Path(f).read_text(encoding="utf-8").splitlines()]
+                for f in sorted(glob.glob(str(ROOT / "results" / f"G10_{cfg}_test_s*.pred.jsonl")))]
+        tok = mean(mean(p["tokens_in"] + p["tokens_out"] for p in ps) for ps in allp)
+        p50 = mean(sorted(p["latency_ms"] for p in ps)[len(ps) // 2] for ps in allp) / 1000
+        sc = mean(x["score"] for x in per)
+        spread = f" $\\pm$ {stdev(x['score'] for x in per):.1f}" if len(per) > 1 else ""
+        tex.append(f"{cfg} & {sc:.1f}{spread} & {mean(x['accuracy'] for x in per):.2f} & {mean(x['citation_f1'] for x in per):.2f}"
+                   f" & {mean(x['memory_recall'] for x in per):.2f} & {tok:.0f} & {p50:.1f} & {len(per)} \\\\")
+    if "--latex" in sys.argv:
+        out = ROOT / "report" / "tables" / "estimate_test.tex"
+        out.write_text("\n".join(tex) + "\n", encoding="utf-8")
+        print("\nwrote", out)
+
+
+if __name__ == "__main__":
+    main()
