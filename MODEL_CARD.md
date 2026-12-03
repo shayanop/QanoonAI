@@ -54,6 +54,8 @@ The DPO log (`kaggle_recovery.log`) shows the preference task was **too easy**. 
 ## Results
 **Practice set (100 conversations):** not run. The 3-seed practice-set evaluations were not completed, so there is no score, accuracy or citation F1 for M0+A2.
 
+**Estimated score on the secret test.** `scripts/estimate_scores.py` scores the 172 sessions whose answer the corpus fixes (88 T5, 54 T4, 20 T3, 10 T1) with the harness's own scoring code. M0+A0 gets 50.7 ± 2.3 and **M0+A2 48.0 ± 1.2** (3 seeds each); with memory, M1+A0 gets 93.2 (1 seed) and M1+A2 73.2 ± 0.8 (2 seeds). This is an estimate on a subset that favours memory and refusal questions, not the official score.
+
 **Secret test (371 conversations, 931 turns per run, 3 seeds each; no public answers):**
 
 | Version | Tokens/turn | Latency p50 | Citation blocked by cite_check | Reply not valid JSON | "I am not sure" | "I am not sure" excluding blocked turns (seed 13) |

@@ -13,20 +13,17 @@ Version & E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 \\
 \end{tabular}
 \end{table}
 
-\paragraph{How the mistakes were found.} Without public answers, we label only mistakes we can prove. For
-172 secret-test sessions the right answer follows from the corpus: a T1 question quotes the section's title;
-a T3 conversation describes the matter by a title; a T4 conversation names the section, whose amendment notes
-give the latest amending law and year; and every T5 question should be refused.
-\texttt{scripts/\allowbreak find\_verified\_errors.py} lists the provably wrong turns of a run; we read each
-candidate's trace and kept 15 per version.
-On seed 13 the counts of such mistakes are 78 (M0+A0), \textbf{15} (M1+A0), 105 (M0+A2) and 74 (M1+A2).
+\paragraph{How the mistakes were found.} We label only mistakes we can prove. For 172 sessions the corpus
+fixes the answer: a T1 question or T3 matter quotes a section title, a T4 conversation names a section whose
+amendment notes give the latest law and year, and every T5 question should be refused.
+\texttt{scripts/\allowbreak find\_verified\_errors.py} lists the provably wrong turns; we read each
+candidate's trace and kept 15 per version. Seed 13 has 78 (M0+A0), \textbf{15} (M1+A0), 105 (M0+A2) and
+74 (M1+A2).
 
-\paragraph{Memory.} The baseline's mistakes are mostly E3: by the last turn of a T3/T4 conversation the
-section named in turn~1 has left the two-turn window.
-M1 removes these: on answerable final turns M0+A0 says ``I am not sure'' 40.5\% of the time and M1+A0
-14.1\%, while both still refuse about 96\% of T5 questions. M1's remaining mistakes are wrong amendment
-years (E2), refusals with the right section retrieved (E7) and one wrong fact taken from memory
-(labelled E1 with E4 as secondary code; trace below).
+\paragraph{Memory.} The baseline's mistakes are mostly E3: the section named in turn~1 has left the two-turn
+window. M1 removes these: on answerable final turns M0+A0 says ``I am not sure'' 40.5\% of the time and
+M1+A0 14.1\%, while both refuse about 96\% of T5. M1's remaining mistakes are wrong amendment years (E2),
+refusals with the right section retrieved (E7) and one wrong fact from memory (E1 with E4; trace below).
 
 \paragraph{Training and the monitor.} \maybeinput{tables/behaviour_test}{run report/make\_tables.py --split test}
 A2 cites a document it was not shown (often an id of an Act outside the corpus, such as \texttt{LA-118} or
@@ -35,7 +32,7 @@ Excluding blocked turns, M0+A2 refuses no more than M0+A0 (33.9\% against 37.8\%
 refusal rate comes from invented citations meeting the block policy. A2 also drops the JSON wrapper on about
 one turn in twenty (refusals and amendment answers); with saturated DPO it learned to avoid our decoys rather
 than to ground its citations. Memory and training do not add up: M1 lowers A2's blocked turns and refusals,
-but M1+A2 still makes about five times as many verified mistakes as M1+A0.
+but M1+A2 stays far below M1+A0.
 
 \maybeinput{parts/trace_success}{success trace}
 

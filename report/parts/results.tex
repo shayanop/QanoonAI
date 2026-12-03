@@ -1,4 +1,5 @@
-% Results. Every number is generated from results/ and traces/ by:  python report/make_tables.py [--split test]
+% Results. Numbers are generated from results/ and traces/ by:
+%   python report/make_tables.py [--split test]   and   python scripts/estimate_scores.py --latex
 \IfFileExists{tables/table_2x2_dev.tex}{%
 \loadrows{\mainrows}{tables/table_2x2_dev}{}%
 \begin{table}[h]
@@ -15,24 +16,31 @@ Version & Score & Accuracy & Citation F1 & Abstain F1 & Memory recall & Tokens/t
 \end{tabular}}
 \end{table}
 \paragraph{Effects.} \maybeinput{tables/effects_dev}{effects need all four versions}}{%
-\paragraph{What was run.} 9 of the 12 secret-test runs are complete (371 conversations, 931 turns each, real
-model, T4): three seeds of M0+A0 and M0+A2, seeds 13 and 42 of M1+A2, seed 13 of M1+A0. The practice-set
-runs were not completed, so there are no scores, effects with confidence intervals or memory ablation; the
-secret test has no public answers. Everything below is measured on the secret-test runs.}
+\paragraph{What was run.} 9 of the 12 secret-test runs (371 conversations, 931 turns each, real model, T4);
+the practice-set runs and the memory ablation were not completed, and the secret test has no public answers.
+We therefore \emph{estimate} the composite score on the 172 sessions whose answer the corpus fixes
+(Section~3), scoring each run with the harness's own \texttt{score\_turn} and \texttt{aggregate}
+(\texttt{scripts/\allowbreak estimate\_scores.py}).}
 
-\loadrows{\costrows}{tables/cost_test}{\multicolumn{6}{c}{\todo{run report/make\_tables.py --split test}}\\}
+\loadrows{\estrows}{tables/estimate_test}{\multicolumn{8}{c}{\todo{run scripts/estimate\_scores.py --latex}}\\}
 \begin{table}[h]
 \centering\small
-\caption{Cost per version on the secret test (mean over the seeds run). Tokens are those of the answer call;
-M1 also makes one summary call per turn, which shows in its latency.}
+\caption{Secret test. Estimated composite score (0--100) and its parts on the 172 checkable sessions (all
+88 T5, 54 T4, 20 T3, 10 T1, no T2), mean $\pm$ s.d.\ over the seeds run; cost over all 931 turns per run.
+Tokens are those of the answer call; M1's extra summary call shows in its latency. A2 training: 16.75 GPU-hours.}
 \label{tab:\groupid-cost}
-\begin{tabular}{lccccc}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccccccc}
 \toprule
-Version & Latency p50 (ms) & Latency p95 (ms) & Tokens/turn & Seeds & Training GPU-hours \\
+Version & Est.\ score & Accuracy & Citation F1 & Memory recall & Tokens/turn & Latency p50 (s) & Seeds \\
 \midrule
-\costrows
+\estrows
 \bottomrule
 \end{tabular}
 \end{table}
+
+\noindent The subset favours memory and our keyword rule is looser than the instructor's judge, so these
+numbers rank the versions rather than predict official scores: M1+A0 is first by far, and A2 lowers the
+estimate with and without memory.
 
 \IfFileExists{tables/ablation_dev.tex}{\input{parts/ablation}}{}
