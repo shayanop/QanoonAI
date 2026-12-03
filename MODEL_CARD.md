@@ -5,7 +5,7 @@
 ## Adapter
 | Item | Value |
 | --- | --- |
-| **Download link for graders** | **TODO: Hugging Face id or Drive link** |
+| **Download link for graders** | **https://www.kaggle.com/code/i220854muhammadmomin/g10-a2-recovery/output** |
 | Training notebook output (Kaggle) | https://www.kaggle.com/code/i220854muhammadmomin/g10-a2-recovery/output (holds `G10_A2/adapters/a2/`; the notebook must be public for graders to open it) |
 | Base model | `Qwen/Qwen3-4B-Instruct-2507` (from `harness/config.yaml`) |
 | Method | 4-bit NF4 QLoRA SFT (A1), then DPO starting from A1 with a frozen copy of A1 as the reference |
